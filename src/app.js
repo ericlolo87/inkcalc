@@ -575,3 +575,25 @@ setInterval(()=>{try{localStorage.setItem('inkcalc-auto',snap());const a=$('#as'
   render=function(){_r3();$('#grid').querySelectorAll('tbody tr').forEach(tr=>{const r=+tr.querySelector('th').dataset.r;if(heights[r])tr.style.height=heights[r]+'px';});};
 })();
 render();
+function unb64(s){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+async function pwKey(pw,salt){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:20000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+save=async function(){
+  const pw=prompt('密碼（空白=不加密）');const data=snap();
+  if(!pw){download('活頁簿.inkc',data);Wtoast('已儲存 .inkc');return;}
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await pwKey(pw,salt),new TextEncoder().encode(data));
+  download('活頁簿.inkc',JSON.stringify({enc:1,salt:b64(salt),iv:b64(iv),ct:b64(new Uint8Array(ct))}));
+  Wtoast('已加密儲存 .inkc');
+};
+open=async function(){
+  if(!iv)return;const p=prompt('開啟 .inkc 路徑');if(!p)return;
+  let t;try{t=await iv('read_text',{path:p});}catch(e){Wtoast('讀取失敗');return;}
+  let d;try{d=JSON.parse(t);}catch(e){Wtoast('格式錯誤');return;}
+  if(d.enc){const pw=prompt('解密密碼');if(!pw)return;
+    try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.iv)},await pwKey(pw,unb64(d.salt)),unb64(d.ct));t=new TextDecoder().decode(pt);}
+    catch(e){Wtoast('密碼錯誤');return;}}
+  restore(t);Wtoast('已開啟');
+};

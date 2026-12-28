@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.aro.inkcalc</id>
+  <name>InkCalc</name>
+  <summary>離線原生中文試算表</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description><p>不連線、不訂閱、不追蹤的中文試算表。61 函式、圖表、條件格式、XLSX 匯入匯出、.inkc 加密。</p></description>
+  <launchable type="desktop-id">io.github.aro.inkcalc.desktop</launchable>
+  <releases><release version="0.6.0" date="2026-12-29"/></releases>
+</component>

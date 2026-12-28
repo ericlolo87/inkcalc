@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=InkCalc
+Comment=離線原生中文試算表
+Exec=inkcalc
+Icon=io.github.aro.inkcalc
+Terminal=false
+Categories=Office;Spreadsheet;
