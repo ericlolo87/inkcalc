@@ -46,3 +46,6 @@ body{font:13px/1.4 system-ui,"Noto Sans TC",sans-serif;color:var(--t);background
 #cfmodal .acts{display:flex;gap:6px;margin-top:10px}
 #cfmodal button{border:1px solid var(--ln);border-radius:6px;padding:5px 10px;cursor:pointer}
 #cfmodal .hot{background:var(--p);color:#fff;border-color:var(--p)}
+#tb{flex-wrap:wrap;row-gap:4px;align-items:center}
+#tb button,#tb select{flex:none;white-space:nowrap;padding:4px 8px;font-size:12px}
+#tb input[type=color]{flex:none}

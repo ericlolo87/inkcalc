@@ -54,6 +54,7 @@ function paintSel(){
   $('#grid').querySelectorAll('thead th[data-c]').forEach(th=>th.classList.toggle('hl',+th.dataset.c>=b.c1&&+th.dataset.c<=b.c2));
   $('#grid').querySelectorAll('tbody th[data-r]').forEach(th=>th.classList.toggle('hl',+th.dataset.r>=b.r1&&+th.dataset.r<=b.r2));
 }
+function scrollSel(){const td=$('#grid').querySelector('td[data-c="'+sel.c+'"][data-r="'+sel.r+'"]');if(td)td.scrollIntoView({block:'nearest',inline:'nearest'});}
 function updateBar(){
   $('#refbox').textContent=addr(sel.c,sel.r);
   const c=wb.raw(cur,addr(sel.c,sel.r));
@@ -88,12 +89,14 @@ function startEdit(c,r,init){
   const done=(move)=>{
     setCell(c,r,inp.value);inp.remove();editing=false;render();
     if(move==='down')sel={c,r:Math.min(ROWS,r+1)};
+    if(move==='up')sel={c,r:Math.max(1,r-1)};
+    if(move==='left')sel={c:Math.max(1,c-1),r};
     if(move==='right')sel={c:Math.min(COLS,c+1),r};
     paintSel();updateBar();
   };
   inp.addEventListener('keydown',e=>{
-    if(e.key==='Enter'){e.preventDefault();done('down');}
-    else if(e.key==='Tab'){e.preventDefault();done('right');}
+    if(e.key==='Enter'){e.preventDefault();done(e.shiftKey?'up':'down');}
+    else if(e.key==='Tab'){e.preventDefault();done(e.shiftKey?'left':'right');}
     else if(e.key==='Escape'){inp.remove();editing=false;}
     e.stopPropagation();
   });
@@ -115,10 +118,11 @@ document.addEventListener('keydown',e=>{
   const mv={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
   if(mv){e.preventDefault();range=null;
     sel={c:Math.min(COLS,Math.max(1,sel.c+mv[0])),r:Math.min(ROWS,Math.max(1,sel.r+mv[1]))};
-    paintSel();updateBar();updateStatus();return;}
-  if(e.key==='Enter'||e.key==='F2'){e.preventDefault();startEdit(sel.c,sel.r);return;}
+    paintSel();updateBar();updateStatus();scrollSel();return;}
+  if(e.key==='F2'){e.preventDefault();startEdit(sel.c,sel.r);return;}
+  if(e.key==='Enter'){e.preventDefault();range=null;sel={c:sel.c,r:Math.min(ROWS,sel.r+(e.shiftKey?-1:1))};paintSel();updateBar();updateStatus();scrollSel();return;}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();setCell(sel.c,sel.r,'');render();return;}
-  if(e.key==='Tab'){e.preventDefault();sel={c:Math.min(COLS,sel.c+1),r:sel.r};paintSel();updateBar();return;}
+  if(e.key==='Tab'){e.preventDefault();range=null;sel={c:Math.min(COLS,Math.max(1,sel.c+(e.shiftKey?-1:1))),r:sel.r};paintSel();updateBar();updateStatus();scrollSel();return;}
   if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){startEdit(sel.c,sel.r,e.key);}
 });
 $('#fx').addEventListener('keydown',e=>{
@@ -518,5 +522,56 @@ function doImport(){
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}
   });
+})();
+render();
+let prot=new Set(),heights={};
+function defineName(){
+  const n=prompt('名稱（之後公式可直接用）');if(!n)return;const b=bounds();
+  const ref=range?(addr(b.c1,b.r1)+':'+addr(b.c2,b.r2)):addr(sel.c,sel.r);
+  Object.defineProperty(wb.names,n.toUpperCase(),{configurable:true,get:()=>ref.includes(':')?wb.range(cur,ref.split(':')[0],ref.split(':')[1]):wb.value(cur,ref)});
+  Wtoast('已命名 '+n.toUpperCase());
+}
+function toggleProt(){const b=bounds();
+  for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++){const k=key(c,r);prot.has(k)?prot.delete(k):prot.add(k);}
+  Wtoast('保護切換');render();}
+function doPrint(){
+  const u=used();let h='<table>';
+  for(let r=1;r<=u.mr;r++){h+='<tr>';for(let c=1;c<=u.mc;c++)h+='<td>'+esc(fmtVal(wb.value(cur,addr(c,r)),formats[key(c,r)]||{}))+'</td>';h+='</tr>';}
+  h+='</table>';
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:100%;width:0;height:0';document.body.appendChild(f);
+  f.srcdoc='<html><head><style>table{border-collapse:collapse;font:12px sans-serif}td{border:1px solid #999;padding:4px 8px}</style></head><body>'+h+'</body></html>';
+  f.onload=()=>{f.contentWindow.print();setTimeout(()=>f.remove(),1500);};
+}
+const _startEdit=startEdit;
+startEdit=function(c,r,init){if(prot.has(key(c,r))){Wtoast('此格受保護');return;}_startEdit(c,r,init);};
+setInterval(()=>{try{localStorage.setItem('inkcalc-auto',snap());const a=$('#as');if(a)a.textContent='自動儲存 '+new Date().toLocaleTimeString();}catch(e){}},20000);
+(function(){
+  const sb=$('#sb');const as=document.createElement('span');as.id='as';as.style.marginLeft='8px';sb.appendChild(as);
+  if(localStorage.getItem('inkcalc-auto')&&confirm('偵測到自動儲存檔，要復原嗎？'))restore(localStorage.getItem('inkcalc-auto'));
+  const tb=$('#tb'),sp=tb.querySelector('.sp');
+  const mk=(a,l)=>{const b=document.createElement('button');b.dataset.a=a;b.textContent=l;tb.insertBefore(b,sp);};
+  mk('name','命名');mk('prot','保護');mk('print','列印');
+  tb.addEventListener('click',e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;
+    if(b.dataset.a==='name')defineName();
+    if(b.dataset.a==='prot')toggleProt();
+    if(b.dataset.a==='print')doPrint();
+  });
+  document.addEventListener('keydown',e=>{
+    if(!(e.ctrlKey||e.metaKey))return;
+    const k=e.key.toLowerCase();
+    if(k==='c'){e.preventDefault();const b=bounds();const lines=[];
+      for(let r=b.r1;r<=b.r2;r++){const row=[];for(let c=b.c1;c<=b.c2;c++)row.push(String(wb.value(cur,addr(c,r))??''));lines.push(row.join('\t'));}
+      navigator.clipboard.writeText(lines.join('\n'));Wtoast('已複製');}
+    if(k==='v'){e.preventDefault();navigator.clipboard.readText().then(t=>{
+      t.split('\n').forEach((line,i)=>line.split('\t').forEach((v,j)=>{if(v!=='')wb.set(cur,addr(sel.c+j,sel.r+i),isNaN(Number(v))?v:Number(v));}));
+      render();});}
+  });
+  $('#grid').addEventListener('dblclick',e=>{
+    const th=e.target.closest('tbody th[data-r]');if(!th)return;
+    const r=+th.dataset.r;const h=prompt('列 '+r+' 高度(px)',heights[r]||26);if(h)heights[r]=+h;render();
+  });
+  const _r3=render;
+  render=function(){_r3();$('#grid').querySelectorAll('tbody tr').forEach(tr=>{const r=+tr.querySelector('th').dataset.r;if(heights[r])tr.style.height=heights[r]+'px';});};
 })();
 render();
