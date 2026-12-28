@@ -1,0 +1,14 @@
+1. [PASS] src/engine.mjs 語法正確　parsed
+2. [PASS] src/app.js 語法正確　parsed
+3. [PASS] index.html 以 module 載入 app.js　module ok
+4. [PASS] app.js 匯入引擎　engine imported
+5. [PASS] tauri.conf 識別與前端正確　io.github.aro.inkcalc
+6. [PASS] 原生命令已註冊　4/4
+7. [PASS] 優先序　19
+8. [PASS] 範圍加總　60
+9. [PASS] IFERROR　救
+10. [PASS] 跨表　21
+11. [PASS] 循環偵測　#CYCLE!
+12. [PASS] 自動重算　150
+13. [PASS] VLOOKUP　x
+14. [PASS] 函式數量　61

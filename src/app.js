@@ -1,4 +1,4 @@
-import {Workbook,addr,colName,isErr} from './engine.mjs';
+import {Workbook,addr,colName,colNum,isErr} from './engine.mjs';
 const $=s=>document.querySelector(s);
 const wb=new Workbook();
 let sheets=['工作表1'],cur='工作表1';
@@ -160,7 +160,8 @@ $('#addsheet').addEventListener('click',()=>{
   const n='工作表'+(sheets.length+1);sheets.push(n);cur=n;render();
 });
 function used(){let mc=1,mr=1;
-  wb.sheets.get(cur).forEach((v,k)=>{const m=/^([A-Z]+)([0-9]+)$/.exec(k);
+  const mm0=wb.sheets.get(cur);if(!mm0)return{mc:1,mr:1};
+  mm0.forEach((v,k)=>{const m=/^([A-Z]+)([0-9]+)$/.exec(k);
     if(m){mc=Math.max(mc,require_col(m[1]));mr=Math.max(mr,+m[2]);}});
   return{mc,mr};}
 function require_col(s){let n=0;for(const ch of s)n=n*26+(ch.charCodeAt(0)-64);return n;}
@@ -191,3 +192,30 @@ function open(){
   }).catch(e=>alert('開啟失敗：'+e));
 }
 render();
+function remap(fn){
+  const m=wb.sheets.get(cur);if(!m)return;
+  const nm=new Map();
+  m.forEach((v,k)=>{const mm=/^([A-Z]+)(\d+)$/.exec(k);if(!mm)return;
+    const nk=fn(mm[1],+mm[2]);if(nk)nm.set(nk,v);});
+  wb.sheets.set(cur,nm);
+  const pre=cur+'!',nf={};
+  for(const k in formats){if(!k.startsWith(pre))continue;
+    const mm=/^([A-Z]+)(\d+)$/.exec(k.slice(pre.length));if(!mm)continue;
+    const nk=fn(mm[1],+mm[2]);if(nk)nf[pre+nk]=formats[k];}
+  for(const k in formats)if(k.startsWith(pre))delete formats[k];
+  Object.assign(formats,nf);
+}
+(function(){
+  const tb=$('#tb'),sp=tb.querySelector('.sp');
+  const mk=(a,l)=>{const b=document.createElement('button');b.dataset.a=a;b.textContent=l;tb.insertBefore(b,sp);};
+  mk('insrow','插入列');mk('delrow','刪除列');mk('inscol','插入欄');mk('delcol','刪除欄');
+  tb.addEventListener('click',e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='insrow')remap((c,r)=>r>=sel.r?c+(r+1):c+r);
+    else if(a==='delrow')remap((c,r)=>r===sel.r?null:(r>sel.r?c+(r-1):c+r));
+    else if(a==='inscol')remap((c,r)=>{const n=colNum(c);return n>=sel.c?colName(n+1)+r:c+r;});
+    else if(a==='delcol')remap((c,r)=>{const n=colNum(c);return n===sel.c?null:(n>sel.c?colName(n-1)+r:c+r);});
+    else return;
+    range=null;render();
+  });
+})();

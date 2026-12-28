@@ -1,13 +1,14 @@
 {
   "name": "inkcalc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "離線原生中文試算表",
   "scripts": {
-    "test": "node tests/engine.test.mjs",
+    "test": "node tests/run.mjs",
     "build": "cd src-tauri && cargo build --release",
-    "run": "cd src-tauri && cargo run --release"
+    "run": "cd src-tauri && cargo run --release",
+    "test:engine": "node tests/engine.test.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"
