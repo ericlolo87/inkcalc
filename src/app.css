@@ -1,0 +1,35 @@
+:root{--p:#12a150;--bg:#f6f8fa;--sf:#fff;--ln:#d8dee6;--t:#1a2230;--t2:#5b6675}
+*{box-sizing:border-box;margin:0}
+body{font:13px/1.4 system-ui,"Noto Sans TC",sans-serif;color:var(--t);background:var(--bg);display:flex;flex-direction:column;height:100vh}
+#tb{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--sf);border-bottom:1px solid var(--ln)}
+#tb .logo{font-weight:700;color:var(--p);margin-right:8px}
+#tb button,#tb select{border:1px solid var(--ln);background:var(--sf);border-radius:6px;padding:4px 9px;cursor:pointer;font-size:13px}
+#tb button:hover{border-color:var(--p)}
+#tb .hot{background:var(--p);color:#fff;border-color:var(--p)}
+#tb .sp{flex:1}
+#fbar{display:flex;gap:8px;align-items:center;padding:6px 10px;background:var(--sf);border-bottom:1px solid var(--ln)}
+#refbox{min-width:56px;text-align:center;font-weight:700;color:var(--p);border:1px solid var(--ln);border-radius:6px;padding:3px 6px;background:var(--bg)}
+#fx{flex:1;border:1px solid var(--ln);border-radius:6px;padding:5px 8px;font:13px ui-monospace,monospace}
+#gridwrap{flex:1;overflow:auto;position:relative;background:var(--bg)}
+#grid table{border-collapse:collapse;background:var(--sf)}
+#grid th,#grid td{border:1px solid var(--ln);min-width:84px;height:26px;padding:2px 6px;white-space:nowrap;overflow:hidden}
+#grid thead th,#grid tbody th{background:var(--bg);color:var(--t2);font-weight:600;text-align:center;position:sticky;z-index:2}
+#grid thead th{top:0}
+#grid tbody th{left:0;min-width:44px}
+#grid th.corner{left:0;top:0;z-index:3}
+#grid td{cursor:cell}
+#grid td.num{text-align:right}
+#grid td.err{color:#d33;background:#fdecec}
+#grid td.b{font-weight:700}
+#grid td.i{font-style:italic}
+#grid td.al-left{text-align:left}#grid td.al-center{text-align:center}#grid td.al-right{text-align:right}
+#grid td.sel{outline:2px solid var(--p);outline-offset:-2px;background:#e8f6ee}
+#grid td.inrange{background:#eef7f1}
+#grid th.hl{background:var(--p);color:#fff}
+#cellinput{position:absolute;z-index:5;border:2px solid var(--p);font:13px ui-monospace,monospace;padding:2px 6px;outline:none}
+#sb{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--sf);border-top:1px solid var(--ln)}
+#tabs{display:flex;gap:4px}
+#tabs button{border:1px solid var(--ln);border-radius:6px 6px 0 0;background:var(--bg);padding:4px 12px;cursor:pointer}
+#tabs button.on{background:var(--p);color:#fff;border-color:var(--p)}
+#addsheet{border:1px solid var(--ln);border-radius:6px;background:var(--sf);cursor:pointer;padding:4px 8px}
+#stat{margin-left:auto;color:var(--t2)}
