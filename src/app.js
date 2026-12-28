@@ -453,3 +453,70 @@ render=function(){
   });
 })();
 render();
+import {fromCSV,fromXlsx} from './import.mjs';
+let hidden=new Set(),valLists={},hist=[],hidx=-1;
+function snap(){return JSON.stringify({s:[...wb.sheets].map(([n,m])=>[n,[...m]]),sheets,cur,formats,merges,images});}
+function pushHist(){hist=hist.slice(0,hidx+1);hist.push(snap());if(hist.length>80)hist.shift();hidx=hist.length-1;}
+function restore(t){const d=JSON.parse(t);wb.sheets=new Map(d.s.map(([n,m])=>[n,new Map(m)]));sheets=d.sheets;cur=d.cur;
+  for(const k in formats)delete formats[k];Object.assign(formats,d.formats);merges=d.merges;images=d.images;render();}
+const _set=wb.set.bind(wb);
+wb.set=function(s,a,v){pushHist();return _set(s,a,v);};
+function undo(){if(hidx>0){hidx--;restore(hist[hidx]);}}
+function redo(){if(hidx<hist.length-1){hidx++;restore(hist[hidx]);}}
+const _render2=render;
+render=function(){_render2();
+  $('#grid').querySelectorAll('tbody tr').forEach(tr=>{const r=+tr.querySelector('th').dataset.r;tr.style.display=hidden.has(r)?'none':'';});
+};
+function doSort(){
+  const b=bounds();const col=prompt('依哪欄排序（A/B/…）',colName(b.c1));if(!col)return;
+  const asc=(prompt('asc 或 desc','asc')||'asc')==='asc';
+  const ci=colNum(col.toUpperCase());
+  const rows=[];for(let r=b.r1;r<=b.r2;r++){const arr=[];for(let c=b.c1;c<=b.c2;c++)arr.push(wb.raw(cur,addr(c,r)));rows.push(arr);}
+  rows.sort((x,y)=>{const a=x[ci-b.c1],b2=y[ci-b.c1];const av=a?a.raw:null,bv=b2?b2.raw:null;
+    const an=typeof av==='number',bn=typeof bv==='number';
+    let c2=an&&bn?av-bv:String(av).localeCompare(String(bv));return asc?c2:-c2;});
+  rows.forEach((arr,i)=>arr.forEach((cell,j)=>{const r=b.r1+i,c=b.c1+j;
+    if(cell)_set(cur,addr(c,r),cell.raw);else _set(cur,addr(c,r),'');}));
+  pushHist();render();
+}
+function doFilter(){
+  const col=prompt('篩選欄（A/B/…）',colName(sel.c));if(!col)return;
+  const q=prompt('包含文字（空=清除篩選）');hidden.clear();
+  if(q){const ci=colNum(col.toUpperCase());
+    for(let r=1;r<=ROWS;r++){const v=wb.value(cur,addr(ci,r));if(!String(v).includes(q))hidden.add(r);}}
+  render();
+}
+function doValidate(){
+  const list=prompt('驗證清單（逗號分隔，空=清除）');const b=bounds();
+  for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++){const k=key(c,r);
+    if(list)valLists[k]=list.split(',').map(x=>x.trim());else delete valLists[k];}
+}
+function doImport(){
+  const i=document.createElement('input');i.type='file';i.accept='.csv,.xlsx';
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;
+    const d=f.name.endsWith('.csv')?fromCSV(await f.text()):await fromXlsx(await f.arrayBuffer());
+    pushHist();
+    d.sheets.forEach(n=>{if(!sheets.includes(n))sheets.push(n);
+      d.data[n].forEach(([a,v])=>_set(n,a,v));});
+    cur=d.sheets[0];render();};
+  i.click();
+}
+(function(){
+  const tb=$('#tb'),sp=tb.querySelector('.sp');
+  const mk=(a,l)=>{const b=document.createElement('button');b.dataset.a=a;b.textContent=l;tb.insertBefore(b,sp);};
+  mk('sort','排序');mk('filter','篩選');mk('val','驗證');mk('imp','匯入');mk('undo','復原');mk('redo','重做');
+  tb.addEventListener('click',e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;
+    if(b.dataset.a==='sort')doSort();
+    if(b.dataset.a==='filter')doFilter();
+    if(b.dataset.a==='val')doValidate();
+    if(b.dataset.a==='imp')doImport();
+    if(b.dataset.a==='undo')undo();
+    if(b.dataset.a==='redo')redo();
+  });
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}
+  });
+})();
+render();

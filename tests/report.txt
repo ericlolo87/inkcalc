@@ -18,3 +18,5 @@
 18. [PASS] XLSX 模組存在　zip ok
 19. [PASS] write_b64 已註冊　registered
 20. [PASS] 自動填滿與欄寬　ok
+21. [PASS] 匯入模組存在　ok
+22. [PASS] 排序/篩選/驗證/復原　ok

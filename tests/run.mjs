@@ -54,6 +54,8 @@ t('圖表三類型',()=>{const s2=read('src/app.js');return{ok:['bar','line','pi
 t('XLSX 模組存在',()=>{const s2=read('src/xlsx.mjs');return{ok:s2.includes('toXlsx')&&s2.includes('0x04034b50'),got:'zip ok'};});
 t('write_b64 已註冊',()=>{const s2=read('src-tauri/src/lib.rs');return{ok:s2.includes('write_b64')&&s2.slice(s2.indexOf('generate_handler![')).includes('write_b64'),got:'registered'};});
 t('自動填滿與欄寬',()=>{const s2=read('src/app.js');return{ok:s2.includes('autofill')&&s2.includes('widths'),got:'ok'};});
+t('匯入模組存在',()=>{const s2=read('src/import.mjs');return{ok:s2.includes('fromXlsx')&&s2.includes('fromCSV'),got:'ok'};});
+t('排序/篩選/驗證/復原',()=>{const s2=read('src/app.js');return{ok:['doSort','doFilter','doValidate','undo','redo'].every(x=>s2.includes(x)),got:'ok'};});
 const pass=R.filter(x=>x.ok).length;
 console.log('InkCalc 自動測試　'+new Date().toLocaleString('zh-TW')+'\n');
 let cur='';
