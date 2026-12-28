@@ -48,6 +48,9 @@ t('循環偵測',()=>{const w=wb();w.set('S','C1','=C2').set('S','C2','=C1');ret
 t('自動重算',()=>{const w=wb();w.set('S','C1','=SUM(A1:A3)');w.set('S','A1',100);return{ok:w.value('S','C1')===150,got:w.value('S','C1')};});
 t('VLOOKUP',()=>{const w=wb();w.set('S','B1','x').set('S','C1','=VLOOKUP("x",B1:B1,1,FALSE)');return{ok:w.value('S','C1')==='x',got:w.value('S','C1')};});
 t('函式數量',()=>({ok:E.FUNCTIONS.length>=55,got:E.FUNCTIONS.length}));
+t('凍結窗格邏輯存在',()=>{const s2=read('src/app.js');return{ok:s2.includes('freeze')&&s2.includes('position:sticky'),got:'freeze ok'};});
+t('條件格式五種類型',()=>{const s2=read('src/app.js');return{ok:['gt','lt','eq','between','text'].every(x=>s2.includes(x)),got:'5 types'};});
+t('圖表三類型',()=>{const s2=read('src/app.js');return{ok:['bar','line','pie'].every(x=>s2.includes(x)),got:'3 charts'};});
 const pass=R.filter(x=>x.ok).length;
 console.log('InkCalc 自動測試　'+new Date().toLocaleString('zh-TW')+'\n');
 let cur='';

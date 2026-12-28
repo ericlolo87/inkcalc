@@ -33,3 +33,16 @@ body{font:13px/1.4 system-ui,"Noto Sans TC",sans-serif;color:var(--t);background
 #tabs button.on{background:var(--p);color:#fff;border-color:var(--p)}
 #addsheet{border:1px solid var(--ln);border-radius:6px;background:var(--sf);cursor:pointer;padding:4px 8px}
 #stat{margin-left:auto;color:var(--t2)}
+#grid td{width:84px;max-width:84px}
+#chartbox{position:fixed;right:14px;top:120px;width:360px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;box-shadow:0 16px 40px rgba(10,16,40,.25);padding:12px;z-index:40;display:none}
+#chartbox.on{display:block}
+#chartbox .hd{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+#chartbox select{border:1px solid var(--ln);border-radius:6px;padding:3px 6px}
+#chartbox .x{margin-left:auto;cursor:pointer;border:1px solid var(--ln);border-radius:6px;padding:2px 8px}
+#cfmodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:320px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;box-shadow:0 16px 40px rgba(10,16,40,.3);padding:14px;z-index:50;display:none}
+#cfmodal.on{display:block}
+#cfmodal .row{display:flex;gap:6px;align-items:center;margin:6px 0}
+#cfmodal input,#cfmodal select{border:1px solid var(--ln);border-radius:6px;padding:4px 6px;flex:1}
+#cfmodal .acts{display:flex;gap:6px;margin-top:10px}
+#cfmodal button{border:1px solid var(--ln);border-radius:6px;padding:5px 10px;cursor:pointer}
+#cfmodal .hot{background:var(--p);color:#fff;border-color:var(--p)}

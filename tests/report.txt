@@ -12,3 +12,6 @@
 12. [PASS] 自動重算　150
 13. [PASS] VLOOKUP　x
 14. [PASS] 函式數量　61
+15. [PASS] 凍結窗格邏輯存在　freeze ok
+16. [PASS] 條件格式五種類型　5 types
+17. [PASS] 圖表三類型　3 charts

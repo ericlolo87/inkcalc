@@ -219,3 +219,95 @@ function remap(fn){
     range=null;render();
   });
 })();
+let freeze={r:0,c:0};
+let rules=[];
+function inRange(ru,c,r){return c>=ru.c1&&c<=ru.c2&&r>=ru.r1&&r<=ru.r2;}
+function matchRule(ru,v){
+  if(typeof v!=='number')return ru.type==='text'&&String(v).includes(ru.v);
+  if(ru.type==='gt')return v>ru.v;
+  if(ru.type==='lt')return v<ru.v;
+  if(ru.type==='eq')return v===ru.v;
+  if(ru.type==='between')return v>=ru.v&&v<=ru.v2;
+  return false;
+}
+function decorate(){
+  $('#grid').querySelectorAll('td').forEach(td=>{
+    const c=+td.dataset.c,r=+td.dataset.r;let st='';
+    if(freeze.r&&r<=freeze.r)st+='position:sticky;top:'+(26+(r-1)*26)+'px;z-index:4;background:#eef4ff;';
+    if(freeze.c&&c<=freeze.c)st+='position:sticky;left:'+(44+(c-1)*84)+'px;z-index:4;background:#eef4ff;';
+    if(freeze.r&&freeze.c&&r<=freeze.r&&c<=freeze.c)st+='z-index:5;';
+    const v=wb.value(cur,addr(c,r));
+    for(const ru of rules){if(inRange(ru,c,r)&&matchRule(ru,v)){st+='background:'+ru.color+';';break;}}
+    if(st)td.style.cssText+=st;
+  });
+}
+const _render=render;
+render=function(){_render();decorate();};
+(function(){
+  const tb=$('#tb'),sp=tb.querySelector('.sp');
+  const mk=(a,l)=>{const b=document.createElement('button');b.dataset.a=a;b.textContent=l;tb.insertBefore(b,sp);};
+  mk('freeze','凍結窗格');mk('cf','條件格式');mk('chart','圖表');
+  tb.addEventListener('click',e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;
+    if(b.dataset.a==='freeze'){freeze=(freeze.r||freeze.c)?{r:0,c:0}:{r:sel.r-1,c:sel.c-1};render();}
+    if(b.dataset.a==='cf')openCF();
+    if(b.dataset.a==='chart')openChart();
+  });
+})();
+function openCF(){
+  let m=$('#cfmodal');
+  if(!m){m=document.createElement('div');m.id='cfmodal';document.body.appendChild(m);
+    m.innerHTML='<b>條件格式（套用到選取範圍）</b>'+
+    '<div class="row"><select id="cf-type"><option value="gt">大於</option><option value="lt">小於</option><option value="eq">等於</option><option value="between">介於</option><option value="text">文字包含</option></select></div>'+
+    '<div class="row"><input id="cf-v" placeholder="值"><input id="cf-v2" placeholder="值2(介於)"></div>'+
+    '<div class="row"><input id="cf-color" type="color" value="#ffe07a"></div>'+
+    '<div class="acts"><button class="hot" id="cf-add">套用</button><button id="cf-clear">清除全部</button><button id="cf-x">關閉</button></div>';}
+  m.classList.add('on');
+  $('#cf-add').onclick=()=>{const b=bounds();
+    rules.push({c1:b.c1,r1:b.r1,c2:b.c2,r2:b.r2,type:$('#cf-type').value,v:parseFloat($('#cf-v').value)||$('#cf-v').value,v2:parseFloat($('#cf-v2').value)||0,color:$('#cf-color').value});
+    render();};
+  $('#cf-clear').onclick=()=>{rules=[];render();};
+  $('#cf-x').onclick=()=>m.classList.remove('on');
+}
+function series(){
+  const b=bounds();const labels=[],values=[];
+  for(let r=b.r1;r<=b.r2;r++){
+    const first=wb.value(cur,addr(b.c1,r));
+    const valCol=b.c2>b.c1?b.c2:b.c1;
+    const v=wb.value(cur,addr(valCol,r));
+    labels.push(typeof first==='number'?addr(b.c1,r):String(first));
+    values.push(typeof v==='number'?v:0);
+  }
+  return{labels,values};
+}
+function openChart(){
+  let box=$('#chartbox');
+  if(!box){box=document.createElement('div');box.id='chartbox';document.body.appendChild(box);
+    box.innerHTML='<div class="hd"><b>圖表</b><select id="ch-type"><option value="bar">長條</option><option value="line">折線</option><option value="pie">圓餅</option></select><span class="x" id="ch-x">✕</span></div><div id="ch-svg"></div>';}
+  box.classList.add('on');
+  const draw=()=>{const{labels,values}=series();$('#ch-svg').innerHTML=svgChart($('#ch-type').value,labels,values);};
+  $('#ch-type').onchange=draw;$('#ch-x').onclick=()=>box.classList.remove('on');
+  draw();
+}
+function svgChart(type,labels,values){
+  const W=330,H=210,max=Math.max(...values,1);
+  if(type==='pie'){
+    const tot=values.reduce((a,b)=>a+b,0)||1;let a0=0,cx=105,cy=105,r=90;
+    let paths='',lg='';
+    values.forEach((v,i)=>{const a1=a0+v/tot*2*Math.PI;
+      const x0=cx+r*Math.sin(a0),y0=cy-r*Math.cos(a0),x1=cx+r*Math.sin(a1),y1=cy-r*Math.cos(a1);
+      const la=(a1-a0)>Math.PI?1:0;
+      paths+='<path d="M'+cx+','+cy+' L'+x0+','+y0+' A'+r+','+r+' 0 '+la+' 1 '+x1+','+y1+' Z" fill="'+color(i)+'"/>';
+      lg+='<text x="220" y="'+(30+i*16)+'" font-size="11" fill="#333">'+esc(labels[i])+'</text>';
+      a0=a1;});
+    return '<svg width="'+W+'" height="'+H+'">'+paths+lg+'</svg>';
+  }
+  const n=values.length,bw=(W-40)/n;
+  let g='';
+  if(type==='bar'){values.forEach((v,i)=>{const h=v/max*150;g+='<rect x="'+(25+i*bw)+'" y="'+(170-h)+'" width="'+(bw*0.7)+'" height="'+h+'" fill="'+color(i)+'"/>';});}
+  else{const pts=values.map((v,i)=>(30+i*bw)+','+(170-v/max*150)).join(' ');g='<polyline points="'+pts+'" fill="none" stroke="#12a150" stroke-width="2"/>'+values.map((v,i)=>'<circle cx="'+(30+i*bw)+'" cy="'+(170-v/max*150)+'" r="3" fill="#12a150"/>').join('');}
+  let xl=labels.map((l,i)=>'<text x="'+(25+i*bw)+'" y="190" font-size="9" fill="#555">'+esc(l)+'</text>').join('');
+  return '<svg width="'+W+'" height="'+H+'">'+g+xl+'</svg>';
+}
+function color(i){return ['#12a150','#3d5ef0','#f5a623','#e53935','#00b8d4','#8b5cf6'][i%6];}
+render();
