@@ -1,6 +1,6 @@
 {
   "name": "inkcalc",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "離線原生中文試算表",

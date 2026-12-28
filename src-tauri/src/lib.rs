@@ -5,7 +5,18 @@ use std::fs;
 #[tauri::command] fn write_text(path: String, data: String) -> Result<(), String> { fs::write(&path, data).map_err(|e| e.to_string()) }
 pub fn run(){
   tauri::Builder::default()
-    .invoke_handler(tauri::generate_handler![app_version, platform_tag, read_text, write_text])
+    .invoke_handler(tauri::generate_handler![
+            write_b64,app_version, platform_tag, read_text, write_text])
     .run(tauri::generate_context!())
     .expect("error while running inkcalc");
+}
+
+fn b64d(s:&str)->Result<Vec<u8>,String>{
+  let mut out=Vec::new();let mut buf:u32=0;let mut n=0;
+  for c in s.bytes(){let v=match c{b'A'..=b'Z'=>c-b'A',b'a'..=b'z'=>c-b'a'+26,b'0'..=b'9'=>c-b'0'+52,b'+'=>62,b'/'=>63,_=>continue};
+    buf=(buf<<6)|v as u32;n+=6;if(n>=8){n-=8;out.push((buf>>n) as u8);}}
+  Ok(out)
+}
+#[tauri::command] fn write_b64(path:String,data:String)->Result<(),String>{
+  let b=b64d(&data)?;std::fs::write(&path,b).map_err(|e|e.to_string())
 }

@@ -15,3 +15,6 @@
 15. [PASS] 凍結窗格邏輯存在　freeze ok
 16. [PASS] 條件格式五種類型　5 types
 17. [PASS] 圖表三類型　3 charts
+18. [PASS] XLSX 模組存在　zip ok
+19. [PASS] write_b64 已註冊　registered
+20. [PASS] 自動填滿與欄寬　ok

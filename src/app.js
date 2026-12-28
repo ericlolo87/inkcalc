@@ -311,3 +311,52 @@ function svgChart(type,labels,values){
 }
 function color(i){return ['#12a150','#3d5ef0','#f5a623','#e53935','#00b8d4','#8b5cf6'][i%6];}
 render();
+import {toXlsx} from './xlsx.mjs';
+const widths={};
+const _dec=decorate;
+decorate=function(){_dec();
+  $('#grid').querySelectorAll('td').forEach(td=>{const c=+td.dataset.c;if(widths[c])td.style.width=widths[c]+'px',td.style.maxWidth=widths[c]+'px';});
+  $('#grid').querySelectorAll('thead th[data-c]').forEach(th=>{const c=+th.dataset.c;if(widths[c])th.style.width=widths[c]+'px';});
+};
+function shiftFormula(src,dr,dc){
+  return src.replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)/g,(m,d1,col,d2,row)=>{
+    const c=d1?col:colName(colNum(col)+dc);
+    const r=d2?row:(+row+dr);
+    return d1+c+d2+r;});
+}
+function autofill(){
+  const b=bounds();if(b.r2<=b.r1){Wtoast('請先選一個範圍（含來源列）');return;}
+  for(let r=b.r1+1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++){
+    const s=wb.raw(cur,addr(c,b.r1));if(!s)continue;
+    if(s.ast){wb.set(cur,addr(c,r),'='+shiftFormula(s.raw.slice(1),r-b.r1,0));}
+    else if(typeof s.raw==='number'){
+      const s2=wb.raw(cur,addr(c,b.r1+1));
+      const step=(s2&&typeof s2.raw==='number')?s2.raw-s.raw:0;
+      wb.set(cur,addr(c,r),s.raw+step*(r-b.r1));
+    }else wb.set(cur,addr(c,r),s.raw);
+  }
+  render();
+}
+function Wtoast(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:6px 14px;border-radius:8px;z-index:99';document.body.appendChild(t);setTimeout(()=>t.remove(),1800);}
+function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
+function exportXlsx(){
+  const u=toXlsx(wb,sheets);
+  if(iv){const p=prompt('儲存 XLSX 路徑','活頁簿.xlsx');if(p)iv('write_b64',{path:p,data:b64(u)}).then(()=>Wtoast('已匯出 XLSX'));}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u]));a.download='活頁簿.xlsx';a.click();}
+}
+(function(){
+  const tb=$('#tb'),sp=tb.querySelector('.sp');
+  const mk=(a,l)=>{const b=document.createElement('button');b.dataset.a=a;b.textContent=l;tb.insertBefore(b,sp);};
+  mk('colw','欄寬');mk('fill','自動填滿');mk('xlsx','匯出XLSX');
+  tb.addEventListener('click',e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;
+    if(b.dataset.a==='colw'){const w=prompt('欄 '+colName(sel.c)+' 寬度(px)',widths[sel.c]||84);if(w)widths[sel.c]=+w;render();}
+    if(b.dataset.a==='fill')autofill();
+    if(b.dataset.a==='xlsx')exportXlsx();
+  });
+  $('#grid').addEventListener('dblclick',e=>{
+    const th=e.target.closest('thead th[data-c]');if(!th)return;
+    const c=+th.dataset.c;const w=prompt('欄 '+colName(c)+' 寬度(px)',widths[c]||84);if(w)widths[c]=+w;render();
+  });
+})();
+render();
