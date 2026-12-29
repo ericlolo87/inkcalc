@@ -737,3 +737,24 @@ render();
   render=function(){_rF();$('#grid').querySelectorAll('td').forEach(td=>{const f=formats[key(+td.dataset.c,+td.dataset.r)];if(f&&f.ff)td.style.fontFamily=f.ff;});};
 })();
 render();
+(function(){
+  const b=$('#brand');
+  if(b)b.innerHTML='<span class="logo"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M1 6h14M1 11h14M6 1v14M11 1v14" stroke="#fff" stroke-width="1.2"/></svg></span><span class="bl">InkCalc</span><span class="tag">離線中文試算表</span><span id="ver"></span>';
+  if(iv)iv('app_version',{}).then(v=>{const e=$('#ver');if(e)e.textContent='v'+v;});
+  const sum=[...$('#tb').querySelectorAll('button')].find(x=>x.textContent.includes('加總'));
+  if(sum)sum.classList.add('hot');
+  if(!localStorage.getItem('inkcalc-seeded')){
+    const rows=[['月份','營收','成本','利潤','成長率'],['一月',120000,70000,'',''],['二月',135000,76000,'',''],['三月',150000,82000,'',''],['四月',142000,80000,'',''],['五月',168000,90000,'',''],['六月',185000,97000,'','']];
+    rows.forEach((r,ri)=>r.forEach((v,ci)=>{if(v!=='')_set(cur,addr(ci+1,ri+1),v);}));
+    for(let r=2;r<=7;r++){_set(cur,addr(4,r),'=B'+r+'-C'+r);_set(cur,addr(5,r),r===2?'': '=(B'+r+'-B'+(r-1)+')/B'+(r-1));}
+    _set(cur,'A8','總計');_set(cur,'B8','=SUM(B2:B7)');_set(cur,'C8','=SUM(C2:C7)');_set(cur,'D8','=SUM(D2:D7)');
+    for(let c=1;c<=5;c++){const k=key(c,1);formats[k]={b:true,bc:'#d9f2e3',tc:'#0b3d24'};}
+    for(let c=1;c<=5;c++){const k=key(c,8);formats[k]={b:true,bc:'#e9f7ef'};}
+    rules.push({c1:4,r1:2,c2:4,r2:7,type:'gt',v:0,v2:0,color:'#c8f7dc'});
+    formats[key(5,2)]={fmt:'0%',dp:1};for(let r=3;r<=7;r++)formats[key(5,r)]={fmt:'0%',dp:1};
+    localStorage.setItem('inkcalc-seeded','1');pushHist();
+  }
+  const tb=$('#tb');const sp=document.createElement('button');sp.textContent='載入範例';sp.dataset.a='seed';tb.appendChild(sp);
+  tb.addEventListener('click',e=>{if(e.target.closest('[data-a="seed"]')){localStorage.removeItem('inkcalc-seeded');location.reload();}});
+})();
+render();
