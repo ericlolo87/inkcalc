@@ -59,6 +59,7 @@ t('排序/篩選/驗證/復原',()=>{const s2=read('src/app.js');return{ok:['doS
 t('自動儲存/命名/保護/列印',()=>{const s2=read('src/app.js');return{ok:['inkcalc-auto','defineName','toggleProt','doPrint'].every(x=>s2.includes(x)),got:'ok'};});
 t('複製貼上/列高',()=>{const s2=read('src/app.js');return{ok:s2.includes('clipboard')&&s2.includes('heights'),got:'ok'};});
 t('.inkc 加密上鎖解鎖',()=>{const s2=read('src/app.js');return{ok:s2.includes('AES-GCM')&&s2.includes('pwKey')&&s2.includes('enc:1'),got:'ok'};});
+t('更新檢測模組',()=>{const s2=read('src/update.js');return{ok:s2.includes('releases/latest')&&s2.includes('upd-dismiss'),got:'ok'};});
 const pass=R.filter(x=>x.ok).length;
 console.log('InkCalc 自動測試　'+new Date().toLocaleString('zh-TW')+'\n');
 let cur='';

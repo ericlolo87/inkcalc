@@ -6,6 +6,8 @@ use std::fs;
 pub fn run(){
   tauri::Builder::default()
     .invoke_handler(tauri::generate_handler![
+            download_path,
+            open_url,
             write_b64,app_version, platform_tag, read_text, write_text])
     .run(tauri::generate_context!())
     .expect("error while running inkcalc");
@@ -19,4 +21,16 @@ fn b64d(s:&str)->Result<Vec<u8>,String>{
 }
 #[tauri::command] fn write_b64(path:String,data:String)->Result<(),String>{
   let b=b64d(&data)?;std::fs::write(&path,b).map_err(|e|e.to_string())
+}
+
+#[tauri::command] fn download_path(name: String) -> Result<String, String> {
+    let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).map_err(|e| e.to_string())?;
+    let d = std::path::PathBuf::from(home).join("Downloads");
+    std::fs::create_dir_all(&d).ok();
+    Ok(d.join(name).to_string_lossy().to_string())
+}
+#[tauri::command] fn open_url(url: String) -> Result<(), String> {
+    #[cfg(target_os = "linux")] let _ = std::process::Command::new("xdg-open").arg(&url).spawn();
+    #[cfg(target_os = "windows")] let _ = std::process::Command::new("cmd").args(["/C", "start", "", &url]).spawn();
+    Ok(())
 }
