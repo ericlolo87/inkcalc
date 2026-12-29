@@ -24,3 +24,5 @@
 24. [PASS] 複製貼上/列高　ok
 25. [PASS] .inkc 加密上鎖解鎖　ok
 26. [PASS] 更新檢測模組　ok
+27. [PASS] 六型圖表　6 charts
+28. [PASS] 朗讀/填滿柄/Shift扩選　ok

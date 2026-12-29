@@ -49,3 +49,4 @@ body{font:13px/1.4 system-ui,"Noto Sans TC",sans-serif;color:var(--t);background
 #tb{flex-wrap:wrap;row-gap:4px;align-items:center}
 #tb button,#tb select{flex:none;white-space:nowrap;padding:4px 8px;font-size:12px}
 #tb input[type=color]{flex:none}
+#fillhandle{position:absolute;width:8px;height:8px;background:var(--p);border:1px solid #fff;cursor:crosshair;z-index:6;display:none}

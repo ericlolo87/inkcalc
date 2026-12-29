@@ -116,9 +116,12 @@ document.addEventListener('keydown',e=>{
   if(editing)return;
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
   const mv={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
-  if(mv){e.preventDefault();range=null;
-    sel={c:Math.min(COLS,Math.max(1,sel.c+mv[0])),r:Math.min(ROWS,Math.max(1,sel.r+mv[1]))};
-    paintSel();updateBar();updateStatus();scrollSel();return;}
+  if(mv){e.preventDefault();
+    const nc=Math.min(COLS,Math.max(1,sel.c+mv[0])),nr=Math.min(ROWS,Math.max(1,sel.r+mv[1]));
+    if(e.shiftKey){if(!anchor)anchor={c:sel.c,r:sel.r};
+      range={c1:Math.min(anchor.c,nc),r1:Math.min(anchor.r,nr),c2:Math.max(anchor.c,nc),r2:Math.max(anchor.r,nr)};}
+    else{range=null;anchor=null;}
+    sel={c:nc,r:nr};paintSel();updateBar();updateStatus();scrollSel();return;}
   if(e.key==='F2'){e.preventDefault();startEdit(sel.c,sel.r);return;}
   if(e.key==='Enter'){e.preventDefault();range=null;sel={c:sel.c,r:Math.min(ROWS,sel.r+(e.shiftKey?-1:1))};paintSel();updateBar();updateStatus();scrollSel();return;}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();setCell(sel.c,sel.r,'');render();return;}
@@ -597,3 +600,60 @@ open=async function(){
     catch(e){Wtoast('密碼錯誤');return;}}
   restore(t);Wtoast('已開啟');
 };
+function matrix(){
+  const b=bounds();const rows=[];
+  for(let r=b.r1;r<=b.r2;r++){const row=[];for(let c=b.c1;c<=b.c2;c++){const v=wb.value(cur,addr(c,r));row.push(typeof v==='number'?v:0);}rows.push(row);}
+  return rows;
+}
+const _svg=svgChart;
+svgChart=function(type,labels,values){
+  const W=330,H=210;
+  if(type==='area'){const pts=values.map((v,i)=>(30+i*(W-40)/values.length)+','+(170-v/Math.max(...values,1)*150));
+    return '<svg width="'+W+'" height="'+H+'"><polygon points="30,170 '+pts.join(' ')+' '+(30+(values.length-1)*(W-40)/values.length)+',170" fill="rgba(18,161,80,.3)" stroke="#12a150"/></svg>';}
+  if(type==='scatter'){const m=matrix();const xs=m.map(r=>r[0]||0),ys=m.map(r=>r[1]||0);
+    const mx=Math.max(...xs,1),my=Math.max(...ys,1);
+    return '<svg width="'+W+'" height="'+H+'">'+m.map(r=>'<circle cx="'+(30+(r[0]||0)/mx*280)+'" cy="'+(170-(r[1]||0)/my*150)+'" r="3" fill="#3d5ef0"/>').join('')+'</svg>';}
+  if(type==='stacked'){const m=matrix();const totals=m.map(r=>r.reduce((a,b)=>a+b,0));const mx=Math.max(...totals,1);
+    const bw=(W-40)/m.length;let g='';
+    m.forEach((row,i)=>{let y=170;row.forEach((v,j)=>{const h=v/mx*150;y-=h;g+='<rect x="'+(25+i*bw)+'" y="'+y+'" width="'+(bw*0.7)+'" height="'+h+'" fill="'+color(j)+'"/>';});});
+    return '<svg width="'+W+'" height="'+H+'">'+g+'</svg>';}
+  return _svg(type,labels,values);
+};
+(function(){
+  const sel=$('#ch-type');
+  if(sel&&!sel.querySelector('option[value="stacked"]')){
+    sel.insertAdjacentHTML('beforeend','<option value="stacked">堆疊</option><option value="area">面積</option><option value="scatter">散佈</option>');
+  }
+})();
+function readAloud(){
+  const b=bounds();const parts=[];
+  for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++){const v=wb.value(cur,addr(c,r));if(v!==null&&v!=='')parts.push(addr(c,r)+' '+fmtVal(v,formats[key(c,r)]||{}));}
+  const text=parts.join('，')||'空白';
+  if(iv){iv('tts_say',{text:text}).catch(()=>{});}
+  else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';speechSynthesis.speak(u);}
+}
+let anchor=null,dragging=false;
+const _paint=paintSel;
+paintSel=function(){_paint();placeHandle();};
+function placeHandle(){
+  let h=$('#fillhandle');
+  if(!h){h=document.createElement('div');h.id='fillhandle';$('#gridwrap').appendChild(h);
+    h.addEventListener('pointerdown',e=>{dragging=true;anchor={c:sel.c,r:sel.r};h.setPointerCapture(e.pointerId);e.preventDefault();});
+    h.addEventListener('pointerup',e=>{dragging=false;const td=document.elementFromPoint(e.clientX,e.clientY);
+      if(td&&td.dataset.c){range={c1:Math.min(anchor.c,+td.dataset.c),r1:Math.min(anchor.r,+td.dataset.r),c2:Math.max(anchor.c,+td.dataset.c),r2:Math.max(anchor.r,+td.dataset.r)};autofill();}
+      anchor=null;});
+  }
+  const b=bounds();const td=$('#grid').querySelector('td[data-c="'+b.c2+'"][data-r="'+b.r2+'"]');
+  const wrap=$('#gridwrap');
+  if(!td){h.style.display='none';return;}
+  const wr=wrap.getBoundingClientRect(),tr=td.getBoundingClientRect();
+  h.style.display='block';
+  h.style.left=(tr.right-wr.left+wrap.scrollLeft-4)+'px';
+  h.style.top=(tr.bottom-wr.top+wrap.scrollTop-4)+'px';
+}
+(function(){
+  const tb=$('#tb'),sp=tb.querySelector('.sp');
+  const b=document.createElement('button');b.dataset.a='read';b.textContent='朗讀';tb.insertBefore(b,sp);
+  tb.addEventListener('click',e=>{const x=e.target.closest('[data-a]');if(x&&x.dataset.a==='read')readAloud();});
+})();
+render();

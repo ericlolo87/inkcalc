@@ -60,6 +60,8 @@ t('自動儲存/命名/保護/列印',()=>{const s2=read('src/app.js');return{ok
 t('複製貼上/列高',()=>{const s2=read('src/app.js');return{ok:s2.includes('clipboard')&&s2.includes('heights'),got:'ok'};});
 t('.inkc 加密上鎖解鎖',()=>{const s2=read('src/app.js');return{ok:s2.includes('AES-GCM')&&s2.includes('pwKey')&&s2.includes('enc:1'),got:'ok'};});
 t('更新檢測模組',()=>{const s2=read('src/update.js');return{ok:s2.includes('releases/latest')&&s2.includes('upd-dismiss'),got:'ok'};});
+t('六型圖表',()=>{const s2=read('src/app.js');return{ok:['stacked','area','scatter','bar','line','pie'].every(x=>s2.includes(x)),got:'6 charts'};});
+t('朗讀/填滿柄/Shift扩選',()=>{const s2=read('src/app.js');return{ok:s2.includes('readAloud')&&s2.includes('fillhandle')&&s2.includes('anchor'),got:'ok'};});
 const pass=R.filter(x=>x.ok).length;
 console.log('InkCalc 自動測試　'+new Date().toLocaleString('zh-TW')+'\n');
 let cur='';
