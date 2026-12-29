@@ -686,3 +686,40 @@ render();
     openPalette(b.dataset.a,b);
   },true);
 })();
+const FNDESC=[['SUM','加總'],['AVERAGE','平均'],['COUNT','計數（數字）'],['COUNTA','計數（非空）'],['MAX','最大'],['MIN','最小'],['PRODUCT','乘積'],['COUNTIF','條件計數'],['SUMIF','條件加總'],['AVERAGEIF','條件平均'],['ROUND','四捨五入'],['ROUNDUP','無條件進位'],['ROUNDDOWN','無條件捨去'],['ABS','絕對值'],['SQRT','開根號'],['POWER','次方'],['MOD','餘數'],['IF','條件判斷'],['IFERROR','錯誤時備援'],['AND','且'],['OR','或'],['NOT','反'],['CONCAT','字串串接'],['LEFT','取左N字'],['RIGHT','取右N字'],['MID','取中段'],['LEN','字數'],['UPPER','轉大寫'],['LOWER','轉小寫'],['TRIM','去空白'],['FIND','找字位置'],['SUBSTITUTE','取代文字'],['VLOOKUP','垂直查詢'],['HLOOKUP','水平查詢'],['INDEX','取儲存格'],['MATCH','找位置'],['TODAY','今天日期'],['NOW','現在時間'],['SUMPRODUCT','乘積和']];
+(function(){
+  const fs=$('#fnsel');
+  if(fs){fs.innerHTML='<option value="">Σ 函式…</option>'+FNDESC.map(([n,d])=>'<option value="'+n+'" title="'+d+'">'+n+'（'+d+'）</option>').join('');}
+  const tb=$('#tb');
+  const fb=document.createElement('button');fb.dataset.a='fnlist';fb.textContent='函式說明';tb.appendChild(fb);
+  const p=document.createElement('div');p.id='fnpanel';document.body.appendChild(p);
+  p.innerHTML='<b>函式說明（點一下插入）</b>'+FNDESC.map(([n,d])=>'<div class="fi" data-f="'+n+'"><span class="fn">'+n+'</span><span class="fd">'+d+'</span></div>').join('');
+  p.addEventListener('click',e=>{
+    const f=e.target.closest('.fi');if(!f)return;
+    const b=bounds();const ref=range?(addr(b.c1,b.r1)+':'+addr(b.c2,b.r2)):addr(sel.c,sel.r);
+    const t=range?{c:b.c1,r:b.r2+1}:sel;
+    wb.set(cur,addr(t.c,t.r),'='+f.dataset.f+'('+ref+')');sel=t;range=null;p.classList.remove('on');render();
+  });
+  tb.addEventListener('click',e=>{const b=e.target.closest('[data-a="fnlist"]');if(b)p.classList.toggle('on');});
+  document.addEventListener('click',e=>{if(!e.target.closest('#fnpanel')&&!e.target.closest('[data-a="fnlist"]'))p.classList.remove('on');},true);
+})();
+(function(){
+  const tb=$('#tb');const items={};
+  [...tb.children].forEach(el=>{const k=(el.dataset&&el.dataset.a)||el.id;if(k)items[k]=el;});
+  tb.innerHTML='';
+  const G=[['編輯',['undo','redo','find']],
+   ['儲存格',['insrow','delrow','inscol','delcol','merge','colw']],
+   ['格式',['bold','italic','al-left','al-center','al-right','fzsel','numfmt','dec+','dec-','cur','tc','bc','dark']],
+   ['資料',['sum','fnsel','fnlist','sort','filter','val','fill']],
+   ['插入',['img','chart']],
+   ['檢視',['freeze','cf','read']],
+   ['檔案',['imp','xlsx','csv','save','open','print','name','prot']]];
+  G.forEach(([cap,keys])=>{
+    const g=document.createElement('div');g.className='grp';
+    const row=document.createElement('div');row.className='grow';
+    keys.forEach(k=>{if(items[k])row.appendChild(items[k]);});
+    const c=document.createElement('div');c.className='gcap';c.textContent=cap;
+    g.appendChild(row);g.appendChild(c);tb.appendChild(g);
+  });
+})();
+render();

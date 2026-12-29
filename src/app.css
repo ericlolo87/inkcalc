@@ -57,3 +57,13 @@ body{font:13px/1.4 system-ui,"Noto Sans TC",sans-serif;color:var(--t);background
 #palette{position:fixed;z-index:60;background:var(--sf);border:1px solid var(--ln);border-radius:10px;box-shadow:0 12px 32px rgba(10,16,40,.25);padding:10px;display:none;grid-template-columns:repeat(8,22px);gap:5px}
 #palette.on{display:grid}
 #palette .sw{width:22px;height:22px;border-radius:5px;cursor:pointer;border:1px solid rgba(0,0,0,.15)}
+#tb{align-items:stretch;gap:10px;padding:6px 8px}
+#tb .grp{display:flex;flex-direction:column;gap:3px}
+#tb .grow{display:flex;gap:4px;align-items:center;flex-wrap:nowrap}
+#tb .gcap{font-size:10px;color:var(--t2);text-align:center;border-top:1px solid var(--ln);padding-top:2px}
+#fnpanel{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;max-height:70vh;overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:12px;box-shadow:0 16px 40px rgba(10,16,40,.3);padding:12px;display:none}
+#fnpanel.on{display:block}
+#fnpanel .fi{display:flex;gap:8px;padding:6px;border-radius:6px;cursor:pointer}
+#fnpanel .fi:hover{background:var(--bg)}
+#fnpanel .fn{font-weight:700;color:var(--p);min-width:90px}
+#fnpanel .fd{color:var(--t2);font-size:12px}
