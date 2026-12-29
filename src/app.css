@@ -138,3 +138,30 @@ body{font:13px/1.4 system-ui,"Noto Sans TC",sans-serif;color:var(--t);background
 #kbdmodal.on{display:block}
 #kbdmodal .kr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--ln);font-size:13px}
 #kbdmodal kbd{background:var(--bg);border:1px solid var(--ln);border-radius:5px;padding:1px 7px;font:12px ui-monospace,monospace}
+#tb .cA{font-weight:700;border-bottom:3px solid var(--red);padding:0 2px}
+#tb .cF{color:var(--amber)}
+#zoomctl{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+#zoomctl input[type=range]{width:110px;accent-color:var(--p);height:4px}
+#zoomctl button{background:none;border:1px solid #2c4a38;color:#cfe9d8;border-radius:5px;width:20px;height:20px;cursor:pointer}
+#zoomctl button:hover{background:#17b862;color:#fff}
+body.dark{--bg:#0e1411;--sf:#151d18;--ln:#25352a;--t:#e6efe8;--t2:#9db3a4}
+body.dark #tabstrip{background:var(--sf)}
+body.dark #tabstrip .tab{color:var(--t2)}
+body.dark #tabstrip .tab.on{color:#3ddc84}
+body.dark #tb.ribbon{background:linear-gradient(#151d18,#101813)}
+body.dark #tb button{background:#1b2620;border-color:#2c3d31;color:var(--t)}
+body.dark #tb button:hover{background:#20301f;color:#3ddc84;border-color:#3ddc84}
+body.dark #tb select{background:#1b2620;border-color:#2c3d31;color:var(--t)}
+body.dark #tb .grp{border-right-color:#25352a}
+body.dark #fbar{background:var(--sf)}
+body.dark #fx{background:#101813;border-color:#2c3d31;color:var(--t)}
+body.dark #refbox{background:#20301f;color:#3ddc84;border-color:#2c4a38}
+body.dark #grid th{background:#101813;color:var(--t2)}
+body.dark #grid td{background:#151d18 !important;color:var(--t) !important;border-color:#25352a}
+body.dark #grid td.sel{outline-color:#3ddc84;background:#20301f !important}
+body.dark #grid td.err{color:#ff8a80 !important}
+body.dark #sb{background:var(--sf)}
+body.dark #tabs button{background:#1b2620;color:var(--t)}
+body.dark #palette,body.dark #fnpanel,body.dark #kbdmodal,body.dark #cfmodal,body.dark #chartbox{background:var(--sf);color:var(--t);border-color:var(--ln)}
+body.dark *::-webkit-scrollbar-track{background:#101813}
+body.dark *::-webkit-scrollbar-thumb{background:#2c4a38;border-color:#101813}
