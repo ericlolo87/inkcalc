@@ -723,3 +723,17 @@ const FNDESC=[['SUM','加總'],['AVERAGE','平均'],['COUNT','計數（數字）
   });
 })();
 render();
+(function(){
+  const brand=document.createElement('div');brand.id='brand';
+  brand.innerHTML='<span class="bl">▦ InkCalc</span><span id="ver"></span>';
+  document.body.insertBefore(brand,document.body.firstChild);
+  if(iv)iv('app_version',{}).then(v=>{const e=$('#ver');if(e)e.textContent=v;});
+  const ff=document.createElement('select');ff.id='ffsel';
+  ff.innerHTML='<option value="">字型</option>'+[['Noto Sans TC','Noto Sans TC'],['Microsoft JhengHei','微軟正黑體'],['DFKai-SB','標楷體'],['PMingLiU','新細明體'],['serif','襯線'],['monospace','等寬']].map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('');
+  const grp=[...$('#tb').querySelectorAll('.grp')].find(g=>g.querySelector('.gcap').textContent==='格式');
+  if(grp)grp.querySelector('.grow').insertBefore(ff,grp.querySelector('.grow').firstChild);
+  ff.onchange=()=>{const b=bounds();for(let r=b.r1;r<=b.r2;r++)for(let c=b.c1;c<=b.c2;c++){const k=key(c,r);formats[k]=formats[k]||{};formats[k].ff=ff.value;}render();};
+  const _rF=render;
+  render=function(){_rF();$('#grid').querySelectorAll('td').forEach(td=>{const f=formats[key(+td.dataset.c,+td.dataset.r)];if(f&&f.ff)td.style.fontFamily=f.ff;});};
+})();
+render();

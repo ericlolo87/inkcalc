@@ -67,3 +67,16 @@ body{font:13px/1.4 system-ui,"Noto Sans TC",sans-serif;color:var(--t);background
 #fnpanel .fi:hover{background:var(--bg)}
 #fnpanel .fn{font-weight:700;color:var(--p);min-width:90px}
 #fnpanel .fd{color:var(--t2);font-size:12px}
+:root{--p:#4b3fd6;--p2:#3d5ef0;--navy:#1b2340;--t2:#8a94a6}
+#brand{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:6px 12px}
+#brand .bl{font-weight:700}
+#brand #ver{font-size:11px;color:#b9c2d8;border:1px solid #3a4668;border-radius:5px;padding:1px 6px}
+#tb{flex-wrap:nowrap;overflow-x:auto;align-items:stretch;gap:0;padding:6px 8px;background:var(--sf)}
+#tb .grp{border-right:1px solid var(--ln);padding:0 10px}
+#tb .grp:last-child{border-right:none}
+#tb .grow{flex-wrap:nowrap}
+#tb .gcap{color:var(--t2)}
+#tb button{background:var(--sf);border:1px solid var(--ln);border-radius:6px;color:var(--t)}
+#tb button:hover{border-color:var(--p);color:var(--p)}
+#tb button.hot{background:var(--p);border-color:var(--p);color:#fff}
+#tb select{border:1px solid var(--ln);border-radius:6px;background:var(--sf)}
