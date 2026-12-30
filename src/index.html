@@ -1,42 +1,9 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InkCalc — 阿羅試算表</title>
-<link rel="stylesheet" href="app.css">
-</head>
-<body>
-<header id="tb">
-  <span class="logo">▦ InkCalc</span>
-  <button data-a="bold" title="粗體"><b>B</b></button>
-  <button data-a="italic" title="斜體"><i>I</i></button>
-  <button data-a="al-left" title="靠左">⬅</button>
-  <button data-a="al-center" title="置中">↔</button>
-  <button data-a="al-right" title="靠右">➡</button>
-  <select id="numfmt" title="數字格式">
-    <option value="">一般</option><option value="0">整數</option>
-    <option value="0.00">兩位小數</option><option value="0%">百分比</option>
-    <option value="$">貨幣</option>
-  </select>
-  <button data-a="sum" class="hot">Σ 加總</button>
-  <span class="sp"></span>
-  <button data-a="save">儲存</button>
-  <button data-a="open">開啟</button>
-  <button data-a="csv">匯出 CSV</button>
-</header>
-<div id="fbar">
-  <span id="refbox">A1</span>
-  <input id="fx" placeholder="輸入值或 =公式">
-</div>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>InkCalc — 阿羅試算表</title>
+<link rel="stylesheet" href="app.css"></head><body>
+<div id="tb"></div>
+<div id="fbar"><span id="refbox">A1</span><input id="fx" placeholder="輸入值或 =公式"></div>
 <div id="gridwrap"><div id="grid"></div></div>
-<footer id="sb">
-  <div id="tabs"></div>
-  <button id="addsheet">＋</button>
-  <span id="stat"></span>
-</footer>
+<footer id="sb"><div id="tabs"></div><button id="addsheet">＋</button><span id="stat"></span><span id="as"></span></footer>
 <script src="update.js"></script>
 <script type="module" src="app.js"></script>
-<script type="module" src="ui.js"></script>
-</body>
-</html>
+</body></html>
