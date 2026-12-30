@@ -28,3 +28,7 @@ CI 同時建置 Linux+Windows，測試沒過不發布。
 
 - XLSX 匯出為值（不含公式/樣式進階）；匯入支援值/inlineStr/sharedStrings
 - 圖表為即時 SVG，未嵌入 XLSX
+
+## Ink 家族
+
+InkWord／InkCalc／InkSlide／InkCut／Inkns2mouse／ink 瀏覽器（ forthcoming）。見 promo.html。
