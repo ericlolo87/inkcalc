@@ -167,3 +167,7 @@ body.dark #home .tpl .t,body.dark #home .qa button,body.dark #home .fam .card{ba
 #home .feat .f{border:1px solid var(--ln);border-radius:11px;padding:12px;background:var(--sf)}
 #home .feat .f b{font-size:20px;color:var(--p2)}
 #home .feat .f span{display:block;font-size:12px;color:var(--t2);margin-top:2px}
+#docchip{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--p2);font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#docchip:hover{border-color:var(--p)}
+#titlebar .tdoc{cursor:pointer}
+#titlebar .tdoc:hover{text-decoration:underline}

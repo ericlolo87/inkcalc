@@ -8,7 +8,7 @@ let sheets=['工作表1'],cur='工作表1';
 let sel={c:1,r:1},range=null,ranges=[],anchor=null,editing=false,dragging=false;
 const formats={},images={},widths={},heights={};
 let merges=[],rules=[],hidden=new Set(),valLists={},prot=new Set();
-let freeze={r:0,c:0},hist=[],hidx=-1,sessionRecent=[],zoom=1;
+let freeze={r:0,c:0},hist=[],hidx=-1,sessionRecent=[],zoom=1,docName='活頁簿1';
 const ROWS=100,COLS=26;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const key=(c,r)=>cur+'!'+addr(c,r);
@@ -82,6 +82,7 @@ function paintSel(){
   });
   $('#grid').querySelectorAll('thead th[data-c]').forEach(th=>th.classList.toggle('hl',rs.some(b=>+th.dataset.c>=b.c1&&+th.dataset.c<=b.c2)));
   $('#grid').querySelectorAll('tbody th[data-r]').forEach(th=>th.classList.toggle('hl',rs.some(b=>+th.dataset.r>=b.r1&&+th.dataset.r<=b.r2)));
+  placeHandle();
 }
 function updateBar(){
   $('#refbox').textContent=addr(sel.c,sel.r);
@@ -258,7 +259,7 @@ function b64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.a
 function unb64(s){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
 async function pwKey(pw,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:20000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
-function download(name,text){if(iv){const p=prompt('儲存路徑',name);if(p)iv('write_text',{path:p,data:text});}
+function download(name,text){if(iv){const p=prompt('儲存路徑',name);if(p){iv('write_text',{path:p,data:text});setDocName(p.split('/').pop().replace(/\.[a-z0-9]+$/i,''));}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();}}
 async function save(){
   const pw=prompt('密碼（空白=不加密）');const data=snap();
@@ -275,7 +276,7 @@ async function open(){
   if(d.enc){const pw=prompt('解密密碼');if(!pw)return;
     try{const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.iv)},await pwKey(pw,unb64(d.salt)),unb64(d.ct));t=new TextDecoder().decode(pt);}
     catch(e){Wtoast('密碼錯誤');return;}}
-  restore(t);sessionRecent.unshift(p);Wtoast('已開啟');
+  restore(t);sessionRecent.unshift(p);setDocName(p.split('/').pop().replace(/\.[a-z0-9]+$/i,''));Wtoast('已開啟');
 }
 function exportXlsx(){const u=toXlsx(wb,sheets);
   if(iv){const p=prompt('儲存 XLSX','活頁簿.xlsx');if(p)iv('write_b64',{path:p,data:b64(u)}).then(()=>Wtoast('已匯出 XLSX'));}
@@ -453,6 +454,10 @@ sb.appendChild(Object.assign(document.createElement('span'),{textContent:'原生
 function setZoom(z){zoom=Math.min(2,Math.max(.5,z));$('#gridwrap').style.zoom=zoom;$('#szoom').textContent=Math.round(zoom*100)+'%';$('#zrange').value=Math.round(zoom*100);}
 sb.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;setZoom(b.dataset.z==='in'?zoom+.25:b.dataset.z==='out'?zoom-.25:+b.dataset.z);});
 $('#zrange').addEventListener('input',e=>setZoom(+e.target.value/100));
+function setDocName(n){docName=n||'活頁簿1';
+  const d=document.querySelector('#titlebar .tdoc');if(d)d.textContent=docName;
+  const c=$('#docchip');if(c)c.textContent='📄 '+docName;}
+function resetWb(){wb.sheets=new Map();sheets=['工作表1'];cur='工作表1';for(const k in formats)delete formats[k];rules=[];merges=[];for(const k in images)delete images[k];}
 const TPL=[
  ['空白活頁簿','乾淨一格',()=>{resetWb();}],
  ['月度營收','營收/成本/利潤',()=>{resetWb();[['月份','營收','成本','利潤'],['一月',120000,70000,''],['二月',135000,76000,''],['三月',150000,82000,'']].forEach((r,ri)=>r.forEach((v,ci)=>{if(v!=='')_set(cur,addr(ci+1,ri+1),v);}));for(let r=2;r<=4;r++)_set(cur,addr(4,r),'=B'+r+'-C'+r);_set(cur,'A5','總計');_set(cur,'B5','=SUM(B2:B4)');_set(cur,'D5','=SUM(D2:D4)');for(let c=1;c<=4;c++)formats[key(c,1)]={b:true,bc:'#d9f2e3'};}],
@@ -460,34 +465,6 @@ const TPL=[
  ['記帳本','日期/項目/金額',()=>{resetWb();['日期','項目','金額','類別'].forEach((v,i)=>_set(cur,addr(i+1,1),v));[['12/1','午餐',120,'食'],['12/1','捷運',30,'行'],['12/2','書',350,'育']].forEach((r,ri)=>r.forEach((v,ci)=>_set(cur,addr(ci+1,ri+2),v)));_set(cur,'B5','總計');_set(cur,'C5','=SUM(C2:C4)');for(let c=1;c<=4;c++)formats[key(c,1)]={b:true,bc:'#d9f2e3'};}],
  ['庫存表','數量/單價/小計',()=>{resetWb();['品名','數量','單價','小計'].forEach((v,i)=>_set(cur,addr(i+1,1),v));[['筆',50,15],['本',30,40],['資料夾',20,60]].forEach((r,ri)=>{r.forEach((v,ci)=>_set(cur,addr(ci+1,ri+2),v));_set(cur,addr(4,ri+2),'=B'+(ri+2)+'*C'+(ri+2));});for(let c=1;c<=4;c++)formats[key(c,1)]={b:true,bc:'#d9f2e3'};}]
 ];
-function resetWb(){wb.sheets=new Map();sheets=['工作表1'];cur='工作表1';for(const k in formats)delete formats[k];rules=[];merges=[];for(const k in images)delete images[k];}
-const home=document.createElement('div');home.id='home';document.body.appendChild(home);
-function showHome(){
-  const hr=new Date().getHours();const greet=hr<12?'早安':hr<18?'午安':'晚安';
-  home.innerHTML='<div class="side"><div class="logo"><span class="b">▦</span><div><b>InkCalc</b><div class="sub">阿羅試算表</div></div></div>'+
-   '<div class="nav on" data-h="home">首頁</div><div class="nav" data-h="recent">最近檔案</div><div class="nav" data-h="fam">家族</div><div class="nav" data-h="help">說明／環境</div><span class="sp"></span><div class="bk">已自動備份</div></div>'+
-   '<div class="main"><div class="top"><div><div class="greet">'+greet+'，開始算點什麼吧</div><div class="meta">'+new Date().toLocaleString('zh-TW')+' · linux-x86_64</div></div><span class="sp"></span><button class="hot" id="enter">進入編輯器</button></div>'+
-   '<div class="qa"><button data-a="seed">載入範例</button><button data-a="imp">匯入 XLSX/CSV</button><button data-a="open">開啟舊檔</button><button data-a="fnlist">函式說明</button><button data-a="dark">深色</button></div>'+
-   '<h3>範本 · 點了就開新活頁簿</h3><div class="tpl">'+TPL.map((t,i)=>'<div class="t" data-t="'+i+'"><div class="pv">'+t[0]+'</div><div class="nm">'+t[0]+'</div><div class="ds">'+t[1]+'</div></div>').join('')+'</div><div id="hsub"></div></div>';
-  home.style.display='flex';
-  $('#enter').addEventListener('click',()=>home.style.display='none');
-  home.querySelector('.tpl').addEventListener('click',e=>{const t=e.target.closest('.t');if(!t)return;
-    TPL[+t.dataset.t][2]();sessionRecent.unshift(TPL[+t.dataset.t][0]);pushHist();render();home.style.display='none';});
-  home.querySelector('.side').addEventListener('click',e=>{const n=e.target.closest('.nav');if(!n)return;
-    home.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x===n));const sub=$('#hsub');const k=n.dataset.h;
-    if(k==='home')sub.innerHTML='';
-    if(k==='recent')sub.innerHTML='<h3>最近</h3>'+(sessionRecent.length?sessionRecent.map(x=>'<div>'+esc(x)+'</div>').join(''):'<div class="dim">本次尚無紀錄</div>');
-    if(k==='fam')sub.innerHTML='<h3>Ink 家族</h3><div class="fam">'+[['InkWord','inkword'],['InkCalc','inkcalc'],['InkSlide','inkslide'],['InkCut','inkcut']].map(([a,r])=>'<div class="card" data-fam="https://github.com/ericlolo87/'+r+'"><b>'+a+'</b></div>').join('')+'</div>';
-    if(k==='help')sub.innerHTML='<h3>說明</h3><div class="dim">Enter下移/Tab右移/拖曳或Shift選範圍/Ctrl点多選/F2編輯/Ctrl+S儲存/Ctrl+Z復原。</div>';});
-  home.addEventListener('click',e=>{
-    const c=e.target.closest('[data-fam]');if(c&&iv){iv('open_url',{url:c.dataset.fam});return;}
-    const a=e.target.closest('[data-a]');if(a){const t=tb.querySelector('[data-a="'+a.dataset.a+'"]');if(t)t.click();home.style.display='none';}});
-}
-setInterval(()=>{try{localStorage.setItem('inkcalc-auto',snap());const a=$('#as');if(a)a.textContent='自動儲存 '+new Date().toLocaleTimeString();}catch(e){}},20000);
-if(localStorage.getItem('inkcalc-auto')&&confirm('偵測到自動儲存檔，要復原嗎？'))restore(localStorage.getItem('inkcalc-auto'));
-if(!localStorage.getItem('inkcalc-seeded')){TPL[1][2]();localStorage.setItem('inkcalc-seeded','1');pushHist();}
-render();
-showHome();
 function miniTable(head,rows){return '<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';}
 const CALC_PV=['<div class="empty"></div>',
  miniTable(['月份','營收','成本'],[['一月','120000','70000'],['二月','135000','76000'],['三月','150000','82000']]),
@@ -495,7 +472,8 @@ const CALC_PV=['<div class="empty"></div>',
  miniTable(['日期','項目','金額'],[['12/1','午餐','120'],['12/1','捷運','30'],['12/2','書','350']]),
  miniTable(['品名','數量','單價'],[['筆','50','15'],['本','30','40'],['夾','20','60']])];
 const FAM_C=[['InkWord','文書','inkword','#3d5ef0','W'],['InkCalc','試算表','inkcalc','#12a150','▦'],['InkSlide','簡報','inkslide','#e03131','▧'],['InkCut','剪輯','inkcut','#8b5cf6','✂'],['Inkns2mouse','指標','Ink','#f5a623','➤']];
-showHome=function(){
+const home=document.createElement('div');home.id='home';document.body.appendChild(home);
+function showHome(){
   const hr=new Date().getHours();const greet=hr<5?'夜深了':hr<12?'早安':hr<18?'午安':'晚安';
   home.innerHTML='<div class="side"><div class="logo"><span class="b">▦</span><div><b>InkCalc</b><div class="sub">阿羅試算表</div></div></div>'+
    '<div class="nav on" data-h="home"><span class="ni">⌂</span>首頁</div>'+
@@ -503,10 +481,10 @@ showHome=function(){
    '<div class="nav" data-h="tpl"><span class="ni">▤</span>範本</div>'+
    '<div class="nav" data-h="fam"><span class="ni">◈</span>家族</div>'+
    '<div class="nav" data-h="help"><span class="ni">?</span>說明／環境</div>'+
-   '<span class="sp"></span><div class="bk" id="hbk">✓ 已自動備份</div></div>'+
+   '<span class="sp"></span><div class="bk">✓ 已自動備份</div></div>'+
    '<div class="main"><div class="hero"><div class="greet">'+greet+'，開始算點什麼吧</div>'+
    '<div class="meta">'+new Date().toLocaleString('zh-TW')+' · linux-x86_64 · 離線・不訂閱・不追蹤</div>'+
-   '<div class="acts"><button class="enter" id="enter">進入編輯器 →</button><button class="blank" data-tpl="0">＋ 空白活頁簿</button></div></div>'+
+   '<div class="acts"><button class="enter" data-act="enter">進入編輯器 →</button><button class="blank" data-tpl="0">＋ 空白活頁簿</button></div></div>'+
    '<div class="body"><div class="chips">'+
    '<span class="chip" data-a="imp">⬇ 匯入 XLSX/CSV</span><span class="chip" data-a="open">📂 開啟舊檔</span><span class="chip" data-a="fnlist">ƒ 函式說明</span><span class="chip" data-a="seed">✦ 載入範例資料</span><span class="chip" data-a="dark">◐ 深色</span></div>'+
    '<div class="feat"><div class="f"><b>61</b><span>內建函式</span></div><div class="f"><b>6</b><span>圖表類型</span></div><div class="f"><b>XLSX</b><span>匯入／匯出</span></div><div class="f"><b>AES</b><span>.inkc 加密</span></div></div>'+
@@ -515,20 +493,30 @@ showHome=function(){
    '<div class="cols"><div><div class="sec">最近檔案</div><div class="recent" id="recent"></div></div>'+
    '<div><div class="sec">Ink 家族</div><div class="fam">'+FAM_C.map(([n,d,r,c,ic])=>'<div class="card" data-fam="https://github.com/ericlolo87/'+r+'"><span class="fi" style="background:'+c+'">'+ic+'</span><div><b>'+n+'</b><span>'+d+'</span></div></div>').join('')+'</div></div></div>'+
    '<div id="hsub"></div></div></div>';
-  home.style.display='flex';
   const rc=$('#recent');rc.innerHTML=sessionRecent.length?sessionRecent.slice(0,6).map(x=>'<div class="r"><span class="ri">▦</span>'+esc(x)+'</div>').join(''):'<div class="dim">本次尚無紀錄。開啟或從範本建立會列在這。</div>';
-  $('#enter').addEventListener('click',()=>home.style.display='none');
-  home.querySelector('.tpl').addEventListener('click',e=>{const t=e.target.closest('.t');if(!t)return;TPL[+t.dataset.t][2]();sessionRecent.unshift(TPL[+t.dataset.t][0]);pushHist();render();home.style.display='none';});
-  home.querySelector('.hero').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(b){TPL[0][2]();pushHist();render();home.style.display='none';}});
-  home.querySelector('.side').addEventListener('click',e=>{const n=e.target.closest('.nav');if(!n)return;
-    home.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x===n));const k=n.dataset.h;
+  home.style.display='flex';
+}
+home.addEventListener('click',e=>{
+  const fam=e.target.closest('[data-fam]');if(fam){if(iv)iv('open_url',{url:fam.dataset.fam});return;}
+  const enter=e.target.closest('[data-act="enter"]');if(enter){home.style.display='none';return;}
+  const blank=e.target.closest('[data-tpl]');if(blank){TPL[0][2]();pushHist();render();home.style.display='none';return;}
+  const t=e.target.closest('#home .tpl .t');if(t){TPL[+t.dataset.t][2]();sessionRecent.unshift(TPL[+t.dataset.t][0]);pushHist();render();home.style.display='none';return;}
+  const nav=e.target.closest('#home .side .nav');if(nav){
+    home.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x===nav));const k=nav.dataset.h;
     if(k==='recent')$('#recent').scrollIntoView({behavior:'smooth'});
     if(k==='tpl')$('#tpl').scrollIntoView({behavior:'smooth'});
     if(k==='fam')home.querySelector('.fam').scrollIntoView({behavior:'smooth'});
-    if(k==='help')$('#hsub').innerHTML='<div class="sec">說明／環境</div><div class="dim">Enter下移・Tab右移・拖曳或Shift選範圍・Ctrl点多選・F2編輯・Ctrl+S儲存・Ctrl+Z復原。匯出XLSX可給Excel/Google。版本 v0.8・Tauri 原生・linux-x86_64。</div>';
-    if(k==='home')$('#hsub').innerHTML='';});
-  home.addEventListener('click',e=>{
-    const c=e.target.closest('[data-fam]');if(c&&iv){iv('open_url',{url:c.dataset.fam});return;}
-    const a=e.target.closest('[data-a]');if(a){const t=tb.querySelector('[data-a="'+a.dataset.a+'"]');if(t)t.click();if(a.dataset.a!=='dark'&&a.dataset.a!=='fnlist')home.style.display='none';}});
-};
+    if(k==='help')$('#hsub').innerHTML='<div class="sec">說明／環境</div><div class="dim">Enter下移・Tab右移・拖曳或Shift選範圍・Ctrl点多選・F2編輯・Ctrl+S儲存・Ctrl+Z復原。匯出XLSX可給Excel/Google。Tauri 原生・linux-x86_64。</div>';
+    if(k==='home')$('#hsub').innerHTML='';return;}
+  const a=e.target.closest('#home [data-a]');if(a){const btn=tb.querySelector('[data-a="'+a.dataset.a+'"]');if(btn)btn.click();if(a.dataset.a!=='dark'&&a.dataset.a!=='fnlist')home.style.display='none';}
+});
+const chip=document.createElement('button');chip.id='docchip';chip.title='點一下重新命名活頁簿';
+chip.addEventListener('click',()=>{const n=prompt('活頁簿名稱',docName);if(n)setDocName(n);});
+$('#sb').insertBefore(chip,$('#tabs'));
+document.querySelector('#titlebar .tdoc').addEventListener('click',()=>{const n=prompt('活頁簿名稱',docName);if(n)setDocName(n);});
+setDocName(docName);
+setInterval(()=>{try{localStorage.setItem('inkcalc-auto',snap());const a=$('#as');if(a)a.textContent='自動儲存 '+new Date().toLocaleTimeString();}catch(e){}},20000);
+if(localStorage.getItem('inkcalc-auto')&&confirm('偵測到自動儲存檔，要復原嗎？'))restore(localStorage.getItem('inkcalc-auto'));
+if(!localStorage.getItem('inkcalc-seeded')){TPL[1][2]();localStorage.setItem('inkcalc-seeded','1');pushHist();}
+render();
 showHome();
